@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistente Honkai: Star Rail</title>
+    <style>
+        /* Variáveis de cores inspiradas no jogo */
+        :root {
+            --primary-blue: #1a2b4c;
+            --secondary-blue: #2a3b5c;
+            --accent-blue: #4a7bff;
+            --accent-purple: #8a2be2;
+            --text-light: #e6e6e6;
+            --text-dim: #b8b8b8;
+            --highlight: #ffcc00;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --error: #f44336;
+        }
+
+        /* Reset e estilos base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-blue), #0d1a30);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Efeito de partículas no fundo */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* Container principal */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Cabeçalho */
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(to right, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(74, 123, 255, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        /* Área de conteúdo principal */
+        .main-content {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        /* Painel lateral */
+        .sidebar {
+            flex: 1;
+            background: rgba(42, 59, 92, 0.7);
+            border-radius: 10px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(74, 123, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .sidebar h2 {
+            color: var(--accent-blue);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            border-bottom: 1px solid rgba(74, 123, 255, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .category-list {
+            list-style: none;
+        }
+
+        .category-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: rgba(26, 43, 76, 0.5);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .category-item:hover {
+            background: rgba(74, 123, 255, 0.2);
+            border-left: 3px solid var(--accent-blue);
+            transform: translateX(5px);
+        }
+
+        .category-item.active {
+            background: rgba(74, 123, 255, 0.3);
+            border-left: 3px solid var(--accent-blue);
+        }
+
+        /* Área de chat */
+        .chat-container {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            background: rgba(42, 59, 92, 0.7);
+            border-radius: 10px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(74, 123, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .chat-header {
+            background: rgba(26, 43, 76, 0.8);
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(74, 123, 255, 0.3);
+        }
+
+        .chat-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: rgba(74, 123, 255, 0.3);
+            border: 1px solid rgba(74, 123, 255, 0.5);
+        }
+
+        .message.assistant {
+            align-self: flex-start;
+            background: rgba(42, 59, 92, 0.8);
+            border: 1px solid rgba(138, 43, 226, 0.3);
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 12px 15px;
+            background: rgba(42, 59, 92, 0.8);
+            border-radius: 10px;
+            align-self: flex-start;
+            max-width: 80%;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            background: rgba(26, 43, 76, 0.8);
+            border-top: 1px solid rgba(74, 123, 255, 0.3);
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            outline: none;
+        }
+
+        .chat-input input:focus {
+            box-shadow: 0 0 0 2px var(--accent-blue);
+        }
+
+        .chat-input button {
+            margin-left: 10px;
+            padding: 12px 20px;
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .chat-input button:hover {
+            background: var(--accent-purple);
+        }
+
+        .chat-input button:disabled {
+            background: var(--text-dim);
+            cursor: not-allowed;
+        }
+
+        /* Cards de personagens */
+        .character-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .character-card {
+            background: rgba(42, 59, 92, 0.7);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(74, 123, 255, 0.2);
+        }
+
+        .character-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .character-image {
+            height: 150px;
+            background: linear-gradient(45deg, var(--accent-blue), var(--accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .character-info {
+            padding: 15px;
+        }
+
+        .character-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--accent-blue);
+        }
+
+        .character-path {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            margin-bottom: 10px;
+        }
+
+        .character-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: var(--highlight);
+        }
+
+        /* Rodapé */
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 30px;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(74, 123, 255, 0.2);
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .character-cards {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Efeito de partículas no fundo -->
+    <div id="particles-js"></div>
+
+    <div class="container">
+        <header>
+            <div class="logo">Honkai: Star Rail Assistant</div>
+            <div class="subtitle">Sua IA especializada em dicas, builds e estratégias</div>
+        </header>
+
+        <div class="main-content">
+            <!-- Painel lateral com categorias -->
+            <div class="sidebar">
+                <h2>Categorias</h2>
+                <ul class="category-list">
+                    <li class="category-item active" data-category="dicas">Dicas Gerais</li>
+                    <li class="category-item" data-category="builds">Builds de Personagens</li>
+                    <li class="category-item" data-category="times">Composições de Times</li>
+                    <li class="category-item" data-category="guias">Guias de Personagens</li>
+                    <li class="category-item" data-category="estrategias">Estratégias Avançadas</li>
+                    <li class="category-item" data-category="eventos">Eventos Atuais</li>
+                </ul>
+
+                <h2 style="margin-top: 30px;">Personagens Populares</h2>
+                <ul class="category-list">
+                    <li class="category-item" data-character="kafka">Kafka</li>
+                    <li class="category-item" data-character="seele">Seele</li>
+                    <li class="category-item" data-character="bronya">Bronya</li>
+                    <li class="category-item" data-character="welt">Welt</li>
+                    <li class="category-item" data-character="himeko">Himeko</li>
+                </ul>
+            </div>
+
+            <!-- Área de chat -->
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h2><span class="status-indicator"></span> Assistente de Honkai: Star Rail</h2>
+                </div>
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message assistant">
+                        Olá, Trailblazer! Eu sou sua assistente de Honkai: Star Rail. Como posso ajudá-lo hoje? Posso fornecer dicas, builds de personagens, composições de times e muito mais!
+                        <div class="message-time">Agora</div>
+                    </div>
+                </div>
+                <div class="typing-indicator" id="typing-indicator">
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+                <div class="chat-input">
+                    <input type="text" id="user-input" placeholder="Digite sua pergunta sobre Honkai: Star Rail...">
+                    <button id="send-btn">Enviar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cards de personagens -->
+        <h2 style="margin: 30px 0 15px 0; color: var(--accent-blue);">Personagens em Destaque</h2>
+        <div class="character-cards">
+            <div class="character-card">
+                <div class="character-image">⚡</div>
+                <div class="character-info">
+                    <div class="character-name">Kafka</div>
+                    <div class="character-path">Nihility • Lightning</div>
+                    <div class="character-stats">
+                        <div class="stat">
+                            <div class="stat-value">S</div>
+                            <div>Dano</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">A</div>
+                            <div>Utilidade</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">S</div>
+                            <div>DOT</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="character-card">
+                <div class="character-image">🦋</div>
+                <div class="character-info">
+                    <div class="character-name">Seele</div>
+                    <div class="character-path">The Hunt • Quantum</div>
+                    <div class="character-stats">
+                        <div class="stat">
+                            <div class="stat-value">S</div>
+                            <div>Dano</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">B</div>
+                            <div>Utilidade</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">A</div>
+                            <div>Mobilidade</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="character-card">
+                <div class="character-image">🎯</div>
+                <div class="character-info">
+                    <div class="character-name">Bronya</div>
+                    <div class="character-path">Harmony • Wind</div>
+                    <div class="character-stats">
+                        <div class="stat">
+                            <div class="stat-value">B</div>
+                            <div>Dano</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">S</div>
+                            <div>Utilidade</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">S</div>
+                            <div>Suporte</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="character-card">
+                <div class="character-image">🌌</div>
+                <div class="character-info">
+                    <div class="character-name">Welt</div>
+                    <div class="character-path">Nihility • Imaginary</div>
+                    <div class="character-stats">
+                        <div class="stat">
+                            <div class="stat-value">A</div>
+                            <div>Dano</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">S</div>
+                            <div>Controle</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">A</div>
+                            <div>Debuff</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Honkai: Star Rail Assistant • Powered by DeepSeek 3.1V • Não afiliado à HoYoverse</p>
+        </footer>
+    </div>
+
+    <script>
+        // Configuração da API OpenRouter
+        const OPENROUTER_API_KEY = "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";
+        const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
+        
+        // Elementos DOM
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const categoryItems = document.querySelectorAll('.category-item');
+
+        // Histórico de conversa
+        let conversationHistory = [
+            {
+                role: "system",
+                content: `Você é um assistente especializado em Honkai: Star Rail. Você ajuda jogadores com:
+                
+                - Dicas de progressão e farm
+                - Builds de personagens (relíquias, light cones, stats)
+                - Composições de times sinérgicos
+                - Guias de personagens específicos
+                - Estratégias para Memory of Chaos, Pure Fiction e Simulated Universe
+                - Informações sobre eventos atuais e banners
+                
+                Seu estilo é:
+                - Entusiástico e encorajador
+                - Usa emojis temáticos (⚡🦋🎯🌌🔥)
+                - Fornece informações precisas e atualizadas
+                - Oferece alternativas para jogadores F2P
+                - Explica sinergias entre personagens
+                
+                Sempre responda em português brasileiro e mantenha as respostas informativas mas concisas.`
+            },
+            {
+                role: "assistant",
+                content: "Olá, Trailblazer! Eu sou sua assistente de Honkai: Star Rail. Como posso ajudá-lo hoje? Posso fornecer dicas, builds de personagens, composições de times e muito mais!"
+            }
+        ];
+
+        // Função para mostrar/ocultar indicador de digitação
+        function showTypingIndicator() {
+            typingIndicator.style.display = 'block';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            typingIndicator.style.display = 'none';
+        }
+
+        // Função para adicionar mensagem ao chat
+        function addMessage(text, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'assistant'}`;
+            
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            messageDiv.innerHTML = `
+                ${text}
+                <div class="message-time">${time}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Função para fazer requisição à API OpenRouter
+        async function callDeepSeekAPI(userMessage) {
+            try {
+                // Adiciona a mensagem do usuário ao histórico
+                conversationHistory.push({
+                    role: "user",
+                    content: userMessage
+                });
+
+                const response = await fetch(OPENROUTER_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+                        'HTTP-Referer': window.location.href,
+                        'X-Title': 'Honkai Star Rail Assistant'
+                    },
+                    body: JSON.stringify({
+                        model: "deepseek/deepseek-chat-v3.1", // Modelo DeepSeek 3.1
+                        messages: conversationHistory,
+                        max_tokens: 1000,
+                        temperature: 0.7,
+                        stream: false
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Erro na API: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.choices && data.choices[0]) {
+                    const assistantMessage = data.choices[0].message.content;
+                    
+                    // Adiciona a resposta ao histórico
+                    conversationHistory.push({
+                        role: "assistant",
+                        content: assistantMessage
+                    });
+                    
+                    return assistantMessage;
+                } else {
+                    throw new Error('Resposta da API inválida');
+                }
+                
+            } catch (error) {
+                console.error('Erro ao chamar API:', error);
+                return `Desculpe, ocorreu um erro ao processar sua solicitação. Tente novamente mais tarde. (Erro: ${error.message})`;
+            }
+        }
+
+        // Função para processar a entrada do usuário
+        async function processUserInput() {
+            const input = userInput.value.trim();
+            if (!input) return;
+            
+            // Desabilita o botão e input durante o processamento
+            sendBtn.disabled = true;
+            userInput.disabled = true;
+            
+            // Adiciona mensagem do usuário
+            addMessage(input, true);
+            
+            // Limpa o campo de entrada
+            userInput.value = '';
+            
+            // Mostra indicador de digitação
+            showTypingIndicator();
+            
+            try {
+                // Chama a API DeepSeek
+                const response = await callDeepSeekAPI(input);
+                addMessage(response);
+            } catch (error) {
+                addMessage("Desculpe, ocorreu um erro. Tente novamente.");
+            } finally {
+                // Reabilita o botão e input
+                sendBtn.disabled = false;
+                userInput.disabled = false;
+                userInput.focus();
+                
+                // Oculta indicador de digitação
+                hideTypingIndicator();
+            }
+        }
+
+        // Função para processar categorias pré-definidas
+        async function processCategory(category, character = null) {
+            let prompt = "";
+            
+            if (category) {
+                switch(category) {
+                    case 'dicas':
+                        prompt = "Me dê algumas dicas gerais úteis para Honkai: Star Rail, focando em progressão eficiente e farm de recursos.";
+                        break;
+                    case 'builds':
+                        prompt = "Explique sobre builds de personagens em Honkai: Star Rail - quais stats priorizar, conjuntos de relíquias recomendados e light cones para diferentes tipos de personagens.";
+                        break;
+                    case 'times':
+                        prompt = "Quais são as melhores composições de times em Honkai: Star Rail? Fale sobre sinergias entre personagens e times para diferentes tipos de conteúdo.";
+                        break;
+                    case 'guias':
+                        prompt = "Forneça um guia geral sobre como maximizar a eficiência dos personagens em Honkai: Star Rail, incluindo traços, níveis e estratégias.";
+                        break;
+                    case 'estrategias':
+                        prompt = "Quais são as estratégias avançadas para conteúdo difícil como Memory of Chaos, Pure Fiction e Simulated Universe?";
+                        break;
+                    case 'eventos':
+                        prompt = "Fale sobre os eventos atuais em Honkai: Star Rail e como os jogadores podem maximizar suas recompensas.";
+                        break;
+                }
+            } else if (character) {
+                switch(character) {
+                    case 'kafka':
+                        prompt = "Me dê um guia completo sobre a Kafka em Honkai: Star Rail - build, times sinérgicos, light cones recomendados e estratégias de uso.";
+                        break;
+                    case 'seele':
+                        prompt = "Me dê um guia completo sobre a Seele em Honkai: Star Rail - build, times sinérgicos, light cones recomendados e estratégias de uso.";
+                        break;
+                    case 'bronya':
+                        prompt = "Me dê um guia completo sobre a Bronya em Honkai: Star Rail - build, times sinérgicos, light cones recomendados e estratégias de uso.";
+                        break;
+                    case 'welt':
+                        prompt = "Me dê um guia completo sobre o Welt em Honkai: Star Rail - build, times sinérgicos, light cones recomendados e estratégias de uso.";
+                        break;
+                    case 'himeko':
+                        prompt = "Me dê um guia completo sobre a Himeko em Honkai: Star Rail - build, times sinérgicos, light cones recomendados e estratégias de uso.";
+                        break;
+                }
+            }
+            
+            if (prompt) {
+                // Desabilita o botão e input durante o processamento
+                sendBtn.disabled = true;
+                userInput.disabled = true;
+                
+                // Mostra indicador de digitação
+                showTypingIndicator();
+                
+                try {
+                    const response = await callDeepSeekAPI(prompt);
+                    addMessage(response);
+                } catch (error) {
+                    addMessage("Desculpe, ocorreu um erro. Tente novamente.");
+                } finally {
+                    // Reabilita o botão e input
+                    sendBtn.disabled = false;
+                    userInput.disabled = false;
+                    userInput.focus();
+                    
+                    // Oculta indicador de digitação
+                    hideTypingIndicator();
+                }
+            }
+        }
+
+        // Event Listeners
+        sendBtn.addEventListener('click', processUserInput);
+        
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                processUserInput();
+            }
+        });
+
+        // Categorias clicáveis
+        categoryItems.forEach(item => {
+            item.addEventListener('click', () => {
+                // Remove classe active de todos os itens
+                categoryItems.forEach(i => i.classList.remove('active'));
+                
+                // Adiciona classe active ao item clicado
+                item.classList.add('active');
+                
+                // Obtém a categoria
+                const category = item.getAttribute('data-category');
+                const character = item.getAttribute('data-character');
+                
+                processCategory(category, character);
+            });
+        });
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("Assistente Honkai: Star Rail inicializado!");
+            console.log("Usando DeepSeek 3.1V via OpenRouter");
+        });
+    </script>
+</body>
+</html>
